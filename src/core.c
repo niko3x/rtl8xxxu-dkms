@@ -5240,7 +5240,8 @@ static void rtl8xxxu_tx_report_poll_work(struct work_struct *work)
 	ieee80211_tx_info_clear_status(tx_info);
 	if (!(tx_info->flags & IEEE80211_TX_CTL_INJECTED))
 		tx_info->status.rates[0].idx = -1;
-	tx_info->status.rates[0].count = (retry & CCX_RETRY_CNT_MASK) + 1;
+	tx_info->status.rates[0].count = min((retry & CCX_RETRY_CNT_MASK) + 1,
+					     IEEE80211_MAX_TX_RETRY);
 	if (status & CCX_PKT_OK)
 		tx_info->flags |= IEEE80211_TX_STAT_ACK;
 
@@ -8169,7 +8170,7 @@ static int rtl8xxxu_probe(struct usb_interface *interface,
 	SET_IEEE80211_PERM_ADDR(hw, priv->mac_addr);
 
 	hw->extra_tx_headroom = priv->fops->tx_desc_size;
-	hw->max_rate_tries = TXDESC32_RETRY_LIMIT_MAX + 1;
+	hw->max_rate_tries = min(TXDESC32_RETRY_LIMIT_MAX + 1, IEEE80211_MAX_TX_RETRY);
 	ieee80211_hw_set(hw, SIGNAL_DBM);
 
 	/*

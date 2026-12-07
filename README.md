@@ -33,7 +33,7 @@ to your adapter. Not every chip has every fix yet, see
 | Problem in the stock driver | With rtl8xxxu-dkms |
 |---|---|
 | The rate in the radiotap header of injected frames is ignored. The firmware picks the rate instead (on an RTL8192CU every injected frame went out at MCS 7). | Injected frames go out at exactly the requested legacy rate or HT MCS, with the requested guard interval and no rate fallback. |
-| The radiotap retry count of injected frames is ignored, and `NOACK` frames are still retried up to 48 times. Unicast frames to an absent station stalled injection for more than 100 seconds in testing. | The retry count is honoured (0–63), and `NOACK` frames are sent once. |
+| The radiotap retry count of injected frames is ignored, and `NOACK` frames are still retried up to 48 times. Unicast frames to an absent station stalled injection for more than 100 seconds in testing. | The retry count is honoured (0–30, the most mac80211 can pass on), and `NOACK` frames are sent once. |
 | Injected frames are always sent at 20 MHz, even on a 40 MHz channel. | Frames that ask for 40 MHz are sent at 40 MHz (HT40+ and HT40-). |
 | Every frame is reported as ACKed once its USB transfer finishes. | `NOACK` frames are reported as such. On RTL8188CU/RTL8192CU, the real ACK status and retry count come from the firmware's TX report. |
 
@@ -129,19 +129,22 @@ channel is needed to check what actually goes over the air.
 
 ## Upstream
 
-The patches in this package have been submitted to `linux-wireless` for
-inclusion in the kernel (`rtw-next` tree):
+Most of the patches in this package are accepted into the `rtw-next`
+tree, the wireless driver tree that feeds the kernel, and will be in an
+upcoming kernel release:
 
 | Series | Status |
 |---|---|
-| Injected rate, retry count and 40 MHz (RTL8188CU/RTL8192CU/RTL8723AU) | under review |
-| Real TX status (RTL8188CU/RTL8192CU) | under review |
+| Injected rate, retry count and 40 MHz (RTL8188CU/RTL8192CU/RTL8723AU) | accepted (`rtw-next`) |
+| Real TX status (RTL8188CU/RTL8192CU) | accepted (`rtw-next`) |
+| Retry count limited to what mac80211 can pass (all chips) | accepted (`rtw-next`) |
 | The same injection fixes for gen2 chips and RTL8188EU | not submitted yet (needs testers) |
 
-When they are merged, the stock kernel driver will behave the same and
-this package will no longer be needed. `src/BASE` records which upstream
-commit the sources are based on. `scripts/sync-from-kernel.sh` refreshes
-`src/` from a kernel tree.
+Once a kernel release contains them, its stock driver behaves the same for
+RTL8188CU/RTL8192CU/RTL8723AU, and this package is only needed for the
+gen2 chips and the RTL8188EU until those patches are merged too.
+`src/BASE` records which upstream commit the sources are based on.
+`scripts/sync-from-kernel.sh` refreshes `src/` from a kernel tree.
 
 ## Development note
 
